@@ -1,0 +1,40 @@
+<%= turbo_stream.replace "calendar_events" do %>
+  <div id="calendar_events" data-calendar-events-value="<%= @calendar_events.to_json %>"></div>
+<% end %>
+
+<%= turbo_stream.replace "calendar_view" do %>
+  <div id="calendar_view" data-controller="timeline-calendar" 
+       data-timeline-calendar-current-date-value="<%= Date.current.iso8601 %>"
+       data-timeline-calendar-events-value="<%= @calendar_events.to_json %>"
+       data-timeline-calendar-user-role-value="<%= Current.user.role %>">
+    
+    <!-- Timeline Header -->
+    <div class="flex items-center justify-between mb-6">
+      <div class="flex items-center gap-4">
+        <button class="wire-button px-3 py-2 text-sm font-bold" data-action="click->timeline-calendar#previousWeek">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+          </svg>
+        </button>
+        <div class="text-center">
+          <div class="text-xl font-black text-[var(--text-primary)] uppercase" data-timeline-calendar-target="weekRange"></div>
+        </div>
+        <button class="wire-button px-3 py-2 text-sm font-bold" data-action="click->timeline-calendar#nextWeek">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="flex gap-2">
+        <button class="wire-button px-3 py-2 text-sm font-bold" data-action="click->timeline-calendar#showWeek" data-timeline-calendar-target="weekButton">WEEK</button>
+        <button class="wire-button px-3 py-2 text-sm font-bold" data-action="click->timeline-calendar#showMonth" data-timeline-calendar-target="monthButton">MONTH</button>
+        <button class="wire-button px-3 py-2 text-sm font-bold" data-action="click->timeline-calendar#goToToday">TODAY</button>
+      </div>
+    </div>
+
+    <!-- Timeline View -->
+    <div data-timeline-calendar-target="timeline" class="space-y-4">
+      <!-- Timeline will be rendered here by Stimulus -->
+    </div>
+  </div>
+<% end %>

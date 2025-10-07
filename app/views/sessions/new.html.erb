@@ -1,37 +1,35 @@
-<div class="space-y-4">
-  <h2 class="text-lg sm:text-xl mb-4">> Login</h2>
+<div class="space-y-8">
+  <div class="text-center mb-8">
+    <h2 class="text-3xl font-black text-[var(--text-primary)] mb-2">WELCOME BACK</h2>
+    <p class="text-[var(--text-muted)] font-bold uppercase text-sm">Sign in to your account</p>
+  </div>
 
-  <%= form_with url: session_path, class: "space-y-4" do |form| %>
+  <%= form_with url: session_path, class: "space-y-6" do |form| %>
     <div>
-      <label class="block mb-2 text-sm">Email:</label>
+      <label class="block text-sm font-bold text-[var(--text-primary)] mb-3 uppercase">Email address</label>
       <%= form.email_field :email_address,
-                       required: true,
-                       autofocus: true,
-                       autocomplete: "username",
-                       placeholder: "your@email.com",
-                       class:
-                         "w-full bg-black border border-green-400 p-3 text-green-400 text-base rounded-none" %>
+          required: true,
+          autofocus: true,
+          autocomplete: "username",
+          placeholder: "Enter your email",
+          class: "w-full wire-input px-4 py-3 text-[var(--text-primary)] placeholder-[var(--text-light)]" %>
     </div>
 
     <div>
-      <label class="block mb-2 text-sm">Password:</label>
+      <label class="block text-sm font-bold text-[var(--text-primary)] mb-3 uppercase">Password</label>
       <%= form.password_field :password,
-                          required: true,
-                          autocomplete: "current-password",
-                          placeholder: "••••••••",
-                          class:
-                            "w-full bg-black border border-green-400 p-3 text-green-400 text-base rounded-none" %>
+          required: true,
+          autocomplete: "current-password",
+          placeholder: "Enter your password",
+          class: "w-full wire-input px-4 py-3 text-[var(--text-primary)] placeholder-[var(--text-light)]" %>
     </div>
 
-    <%= form.submit "Sign In",
-                class:
-                  "w-full border border-green-400 p-3 hover:bg-green-400 hover:text-black cursor-pointer text-base font-bold" %>
+    <%= form.submit "SIGN IN",
+        class: "w-full wire-button py-3 px-4 font-bold" %>
   <% end %>
 
-  <div class="space-y-2 text-sm border-t border-green-400 pt-4">
-    <%= link_to "Create Account →", sign_up_path, class: "block hover:text-green-300" %>
-    <%= link_to "Forgot Password? →",
-    new_password_path,
-    class: "block hover:text-green-300" %>
+  <div class="space-y-4 text-sm border-t-2 border-[var(--text-primary)] pt-6">
+    <%= link_to "Create an account", sign_up_path, class: "block text-center wire-link" %>
+    <%= link_to "Forgot your password?", new_password_path, class: "block text-center text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors font-bold uppercase" %>
   </div>
 </div>

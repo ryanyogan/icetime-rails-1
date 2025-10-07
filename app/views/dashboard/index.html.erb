@@ -1,0 +1,545 @@
+<% content_for :title, "Dashboard - IceTime" %>
+
+<%= turbo_stream_from "user_#{Current.user.id}_notifications" %>
+
+<div class="space-y-6">
+  <!-- Header -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-4xl font-black text-[var(--text-primary)]">DASHBOARD</h1>
+      <p class="text-[var(--text-muted)] mt-2 font-bold uppercase text-sm">
+        Welcome back, <%= Current.user.name %>
+      </p>
+    </div>
+    <div class="flex items-center space-x-2">
+      <span class="wire-badge px-3 py-1 text-sm font-bold">
+        <%= Current.user.role.upcase %>
+      </span>
+    </div>
+  </div>
+
+  <!-- Quick Stats -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+    <% if Current.user.trainer? %>
+      <div class="wire-card p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-3xl font-black text-[var(--text-primary)]"><%= @total_slots %></div>
+            <div class="text-sm font-bold uppercase text-[var(--text-muted)]">Total Sessions</div>
+          </div>
+          <div class="w-10 h-10 border-2 border-[var(--text-primary)] flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+      
+      <div class="wire-card p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-3xl font-black text-[var(--text-primary)]"><%= @total_bookings %></div>
+            <div class="text-sm font-bold uppercase text-[var(--text-muted)]">Confirmed Bookings</div>
+          </div>
+          <div class="w-10 h-10 border-2 border-[var(--text-primary)] flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+      
+      <div class="wire-card p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-3xl font-black text-[var(--text-primary)]"><%= @pending_requests %></div>
+            <div class="text-sm font-bold uppercase text-[var(--text-muted)]">Pending Requests</div>
+          </div>
+          <div class="w-10 h-10 border-2 border-[var(--text-primary)] flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    <% else %>
+      <div class="wire-card p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-3xl font-black text-[var(--text-primary)]"><%= @total_bookings %></div>
+            <div class="text-sm font-bold uppercase text-[var(--text-muted)]">Confirmed Sessions</div>
+          </div>
+          <div class="w-10 h-10 border-2 border-[var(--text-primary)] flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+      
+      <div class="wire-card p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-3xl font-black text-[var(--text-primary)]"><%= @pending_requests %></div>
+            <div class="text-sm font-bold uppercase text-[var(--text-muted)]">Pending Requests</div>
+          </div>
+          <div class="w-10 h-10 border-2 border-[var(--text-primary)] flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+      
+      <div class="wire-card p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-3xl font-black text-[var(--text-primary)]"><%= @favorite_trainers.count %></div>
+            <div class="text-sm font-bold uppercase text-[var(--text-muted)]">Favorite Trainers</div>
+          </div>
+          <div class="w-10 h-10 border-2 border-[var(--text-primary)] flex items-center justify-center">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+            </svg>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Hockey Schedule Views -->
+  <div class="wire-card p-6">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="text-2xl font-black text-[var(--text-primary)]">HOCKEY SCHEDULE</h2>
+      <div class="flex gap-2">
+        <button class="wire-button px-4 py-2 text-sm font-bold" data-action="click->hockey-schedule#showToday">TODAY</button>
+        <button class="wire-button px-4 py-2 text-sm font-bold" data-action="click->hockey-schedule#showWeek">WEEK</button>
+        <button class="wire-button px-4 py-2 text-sm font-bold" data-action="click->hockey-schedule#showMonth">MONTH</button>
+      </div>
+    </div>
+
+    <!-- Today View -->
+    <div id="today-view" class="hockey-schedule-view">
+      <div class="mb-4">
+        <h3 class="text-lg font-black text-[var(--text-primary)] mb-2">TODAY'S SESSIONS</h3>
+        <p class="text-sm font-bold uppercase text-[var(--text-muted)]"><%= Date.current.strftime("%A, %B %d, %Y") %></p>
+      </div>
+      
+      <% if Current.user.trainer? %>
+        <% if @today_sessions.any? %>
+          <div class="space-y-4">
+            <% @today_sessions.each do |slot| %>
+              <div class="wire-card p-4 border-l-4 border-[var(--text-primary)]">
+                <div class="flex items-center justify-between">
+                  <div class="flex-1">
+                    <h4 class="text-lg font-black text-[var(--text-primary)]"><%= slot.location %></h4>
+                    <p class="text-sm font-bold uppercase text-[var(--text-muted)]">
+                      <%= slot.start_time.strftime("%I:%M %p") %> - <%= slot.end_time.strftime("%I:%M %p") %>
+                    </p>
+                    <% if slot.travel_time.present? %>
+                      <p class="text-xs font-bold uppercase text-[var(--text-muted)]">
+                        Travel: <%= slot.travel_time %> minutes
+                      </p>
+                    <% end %>
+                    <p class="text-sm font-bold uppercase text-[var(--text-primary)] mt-2">
+                      <%= slot.bookings.approved.count %>/<%= slot.capacity %> skaters confirmed
+                    </p>
+                    <% if slot.bookings.pending.count > 0 %>
+                      <p class="text-xs font-bold uppercase text-[var(--text-muted)]">
+                        <%= slot.bookings.pending.count %> pending requests
+                      </p>
+                    <% end %>
+                  </div>
+                  <div class="flex flex-col items-end space-y-2">
+                    <span class="wire-badge px-3 py-1 text-xs font-bold">
+                      <%= slot.fee_display %> per skater
+                    </span>
+                    <%= link_to "VIEW", slot_path(slot), class: "wire-link text-sm font-bold" %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-8">
+            <div class="w-16 h-16 border-2 border-[var(--text-primary)] flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <p class="text-lg font-black text-[var(--text-primary)]">No sessions today</p>
+            <p class="text-sm font-bold uppercase text-[var(--text-muted)]">Enjoy your day off!</p>
+          </div>
+        <% end %>
+      <% else %>
+        <% if @today_sessions.any? %>
+          <div class="space-y-4">
+            <% @today_sessions.each do |booking| %>
+              <div class="wire-card p-4 border-l-4 border-[var(--text-primary)]">
+                <div class="flex items-center justify-between">
+                  <div class="flex-1">
+                    <h4 class="text-lg font-black text-[var(--text-primary)]"><%= booking.slot.location %></h4>
+                    <p class="text-sm font-bold uppercase text-[var(--text-muted)]">
+                      <%= booking.slot.start_time.strftime("%I:%M %p") %> - <%= booking.slot.end_time.strftime("%I:%M %p") %>
+                    </p>
+                    <p class="text-sm font-bold uppercase text-[var(--text-primary)]">
+                      with <%= booking.slot.trainer.name %>
+                    </p>
+                    <% if booking.slot.travel_time.present? %>
+                      <p class="text-xs font-bold uppercase text-[var(--text-muted)]">
+                        Travel: <%= booking.slot.travel_time %> minutes
+                      </p>
+                    <% end %>
+                  </div>
+                  <div class="flex flex-col items-end space-y-2">
+                    <span class="wire-badge px-3 py-1 text-xs font-bold">
+                      <%= booking.slot.fee_display %>
+                    </span>
+                    <%= link_to "VIEW", slot_path(booking.slot), class: "wire-link text-sm font-bold" %>
+                  </div>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-8">
+            <div class="w-16 h-16 border-2 border-[var(--text-primary)] flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <p class="text-lg font-black text-[var(--text-primary)]">No sessions today</p>
+            <p class="text-sm font-bold uppercase text-[var(--text-muted)]">Check available sessions</p>
+            <%= link_to "BROWSE SESSIONS", slots_path, class: "wire-link text-sm font-bold" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <!-- Week View -->
+    <div id="week-view" class="hockey-schedule-view hidden">
+      <div class="mb-4">
+        <h3 class="text-lg font-black text-[var(--text-primary)] mb-2">THIS WEEK'S SESSIONS</h3>
+        <p class="text-sm font-bold uppercase text-[var(--text-muted)]">
+          <%= Time.current.beginning_of_week.strftime("%B %d") %> - <%= Time.current.end_of_week.strftime("%B %d, %Y") %>
+        </p>
+      </div>
+      
+      <% if Current.user.trainer? %>
+        <% if @this_week_sessions.any? %>
+          <div class="space-y-4">
+            <% @this_week_sessions.group_by { |slot| slot.start_time.to_date }.each do |date, slots| %>
+              <div class="wire-card p-4">
+                <h4 class="text-lg font-black text-[var(--text-primary)] mb-3">
+                  <%= date.strftime("%A, %B %d") %>
+                </h4>
+                <div class="space-y-3">
+                  <% slots.each do |slot| %>
+                    <div class="flex items-center justify-between p-3 border-2 border-[var(--text-primary)]">
+                      <div class="flex-1">
+                        <p class="font-bold uppercase"><%= slot.location %></p>
+                        <p class="text-sm font-bold uppercase text-[var(--text-muted)]">
+                          <%= slot.start_time.strftime("%I:%M %p") %> - <%= slot.end_time.strftime("%I:%M %p") %>
+                        </p>
+                        <p class="text-xs font-bold uppercase text-[var(--text-muted)]">
+                          <%= slot.bookings.approved.count %>/<%= slot.capacity %> skaters
+                        </p>
+                      </div>
+                      <div class="flex items-center space-x-2">
+                        <span class="wire-badge px-2 py-1 text-xs font-bold">
+                          <%= slot.fee_display %>
+                        </span>
+                        <%= link_to "VIEW", slot_path(slot), class: "wire-link text-xs font-bold" %>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-8">
+            <div class="w-16 h-16 border-2 border-[var(--text-primary)] flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <p class="text-lg font-black text-[var(--text-primary)]">No sessions this week</p>
+            <p class="text-sm font-bold uppercase text-[var(--text-muted)]">Create your first session</p>
+            <%= link_to "NEW SESSION", new_slot_path, class: "wire-link text-sm font-bold" %>
+          </div>
+        <% end %>
+      <% else %>
+        <% if @this_week_sessions.any? %>
+          <div class="space-y-4">
+            <% @this_week_sessions.group_by { |booking| booking.slot.start_time.to_date }.each do |date, bookings| %>
+              <div class="wire-card p-4">
+                <h4 class="text-lg font-black text-[var(--text-primary)] mb-3">
+                  <%= date.strftime("%A, %B %d") %>
+                </h4>
+                <div class="space-y-3">
+                  <% bookings.each do |booking| %>
+                    <div class="flex items-center justify-between p-3 border-2 border-[var(--text-primary)]">
+                      <div class="flex-1">
+                        <p class="font-bold uppercase"><%= booking.slot.location %></p>
+                        <p class="text-sm font-bold uppercase text-[var(--text-muted)]">
+                          <%= booking.slot.start_time.strftime("%I:%M %p") %> - <%= booking.slot.end_time.strftime("%I:%M %p") %>
+                        </p>
+                        <p class="text-xs font-bold uppercase text-[var(--text-muted)]">
+                          with <%= booking.slot.trainer.name %>
+                        </p>
+                      </div>
+                      <div class="flex items-center space-x-2">
+                        <span class="wire-badge px-2 py-1 text-xs font-bold">
+                          <%= booking.slot.fee_display %>
+                        </span>
+                        <%= link_to "VIEW", slot_path(booking.slot), class: "wire-link text-xs font-bold" %>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-8">
+            <div class="w-16 h-16 border-2 border-[var(--text-primary)] flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <p class="text-lg font-black text-[var(--text-primary)]">No sessions this week</p>
+            <p class="text-sm font-bold uppercase text-[var(--text-muted)]">Browse available sessions</p>
+            <%= link_to "BROWSE SESSIONS", slots_path, class: "wire-link text-sm font-bold" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+
+    <!-- Month View -->
+    <div id="month-view" class="hockey-schedule-view hidden">
+      <div class="mb-4">
+        <h3 class="text-lg font-black text-[var(--text-primary)] mb-2">THIS MONTH'S SESSIONS</h3>
+        <p class="text-sm font-bold uppercase text-[var(--text-muted)]">
+          <%= Time.current.beginning_of_month.strftime("%B %Y") %>
+        </p>
+      </div>
+      
+      <% if Current.user.trainer? %>
+        <% if @this_month_sessions.any? %>
+          <div class="space-y-4">
+            <% @this_month_sessions.group_by { |slot| slot.start_time.to_date }.each do |date, slots| %>
+              <div class="wire-card p-4">
+                <h4 class="text-lg font-black text-[var(--text-primary)] mb-3">
+                  <%= date.strftime("%A, %B %d") %>
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <% slots.each do |slot| %>
+                    <div class="border-2 border-[var(--text-primary)] p-3">
+                      <p class="font-bold uppercase text-sm"><%= slot.location %></p>
+                      <p class="text-xs font-bold uppercase text-[var(--text-muted)]">
+                        <%= slot.start_time.strftime("%I:%M %p") %> - <%= slot.end_time.strftime("%I:%M %p") %>
+                      </p>
+                      <p class="text-xs font-bold uppercase text-[var(--text-muted)]">
+                        <%= slot.bookings.approved.count %>/<%= slot.capacity %> skaters
+                      </p>
+                      <div class="flex items-center justify-between mt-2">
+                        <span class="wire-badge px-2 py-1 text-xs font-bold">
+                          <%= slot.fee_display %>
+                        </span>
+                        <%= link_to "VIEW", slot_path(slot), class: "wire-link text-xs font-bold" %>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-8">
+            <div class="w-16 h-16 border-2 border-[var(--text-primary)] flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <p class="text-lg font-black text-[var(--text-primary)]">No sessions this month</p>
+            <p class="text-sm font-bold uppercase text-[var(--text-muted)]">Create your first session</p>
+            <%= link_to "NEW SESSION", new_slot_path, class: "wire-link text-sm font-bold" %>
+          </div>
+        <% end %>
+      <% else %>
+        <% if @this_month_sessions.any? %>
+          <div class="space-y-4">
+            <% @this_month_sessions.group_by { |booking| booking.slot.start_time.to_date }.each do |date, bookings| %>
+              <div class="wire-card p-4">
+                <h4 class="text-lg font-black text-[var(--text-primary)] mb-3">
+                  <%= date.strftime("%A, %B %d") %>
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  <% bookings.each do |booking| %>
+                    <div class="border-2 border-[var(--text-primary)] p-3">
+                      <p class="font-bold uppercase text-sm"><%= booking.slot.location %></p>
+                      <p class="text-xs font-bold uppercase text-[var(--text-muted)]">
+                        <%= booking.slot.start_time.strftime("%I:%M %p") %> - <%= booking.slot.end_time.strftime("%I:%M %p") %>
+                      </p>
+                      <p class="text-xs font-bold uppercase text-[var(--text-muted)]">
+                        with <%= booking.slot.trainer.name %>
+                      </p>
+                      <div class="flex items-center justify-between mt-2">
+                        <span class="wire-badge px-2 py-1 text-xs font-bold">
+                          <%= booking.slot.fee_display %>
+                        </span>
+                        <%= link_to "VIEW", slot_path(booking.slot), class: "wire-link text-xs font-bold" %>
+                      </div>
+                    </div>
+                  <% end %>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-8">
+            <div class="w-16 h-16 border-2 border-[var(--text-primary)] flex items-center justify-center mx-auto mb-4">
+              <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <p class="text-lg font-black text-[var(--text-primary)]">No sessions this month</p>
+            <p class="text-sm font-bold uppercase text-[var(--text-muted)]">Browse available sessions</p>
+            <%= link_to "BROWSE SESSIONS", slots_path, class: "wire-link text-sm font-bold" %>
+          </div>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <% if Current.user.trainer? %>
+      <div class="wire-card p-6">
+        <h3 class="text-lg font-black text-[var(--text-primary)] mb-4">QUICK ACTIONS</h3>
+        <div class="space-y-3">
+          <%= link_to new_slot_path, class: "flex items-center space-x-3 p-3 border-2 border-[var(--text-primary)] hover:bg-[var(--bg-hover)]" do %>
+            <div class="w-8 h-8 border-2 border-[var(--text-primary)] flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+              </svg>
+            </div>
+            <span class="font-bold uppercase">CREATE NEW SESSION</span>
+          <% end %>
+          
+          <%= link_to slots_path, class: "flex items-center space-x-3 p-3 border-2 border-[var(--text-primary)] hover:bg-[var(--bg-hover)]" do %>
+            <div class="w-8 h-8 border-2 border-[var(--text-primary)] flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+              </svg>
+            </div>
+            <span class="font-bold uppercase">MANAGE SESSIONS</span>
+          <% end %>
+        </div>
+      </div>
+    <% else %>
+      <div class="wire-card p-6">
+        <h3 class="text-lg font-black text-[var(--text-primary)] mb-4">QUICK ACTIONS</h3>
+        <div class="space-y-3">
+          <%= link_to slots_path, class: "flex items-center space-x-3 p-3 border-2 border-[var(--text-primary)] hover:bg-[var(--bg-hover)]" do %>
+            <div class="w-8 h-8 border-2 border-[var(--text-primary)] flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+            </div>
+            <span class="font-bold uppercase">BROWSE SESSIONS</span>
+          <% end %>
+          
+          <%= link_to notifications_path, class: "flex items-center space-x-3 p-3 border-2 border-[var(--text-primary)] hover:bg-[var(--bg-hover)]" do %>
+            <div class="w-8 h-8 border-2 border-[var(--text-primary)] flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5-5-5h5v-5a7.5 7.5 0 10-15 0v5h5l-5 5-5-5h5v-5a7.5 7.5 0 1115 0v5z"></path>
+              </svg>
+            </div>
+            <span class="font-bold uppercase">NOTIFICATIONS</span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
+
+    <!-- Recent Activity -->
+    <div class="wire-card p-6">
+      <h3 class="text-lg font-black text-[var(--text-primary)] mb-4">RECENT ACTIVITY</h3>
+      <% if @recent_messages.any? %>
+        <div class="space-y-3">
+          <% @recent_messages.limit(3).each do |message| %>
+            <div class="flex items-start space-x-3 p-3 border-2 border-[var(--text-primary)]">
+              <div class="w-6 h-6 border-2 border-[var(--text-primary)] flex items-center justify-center flex-shrink-0">
+                <span class="text-xs font-black text-[var(--text-primary)]">
+                  <%= message.user.name.first.upcase %>
+                </span>
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-sm font-bold uppercase text-[var(--text-primary)]">
+                  <%= message.user.name %> in <%= message.slot.location %>
+                </p>
+                <p class="text-xs font-bold uppercase text-[var(--text-muted)] truncate">
+                  <%= message.body %>
+                </p>
+                <p class="text-xs font-bold uppercase text-[var(--text-muted)]">
+                  <%= time_ago_in_words(message.created_at) %> ago
+                </p>
+              </div>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center py-4">
+          <p class="text-sm font-bold uppercase text-[var(--text-muted)]">No recent activity</p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Simple hockey schedule view controller
+  document.addEventListener('DOMContentLoaded', function() {
+    const views = {
+      today: document.getElementById('today-view'),
+      week: document.getElementById('week-view'),
+      month: document.getElementById('month-view')
+    };
+    
+    const buttons = document.querySelectorAll('[data-action*="hockey-schedule"]');
+    
+    function showView(viewName) {
+      // Hide all views
+      Object.values(views).forEach(view => {
+        view.classList.add('hidden');
+      });
+      
+      // Show selected view
+      if (views[viewName]) {
+        views[viewName].classList.remove('hidden');
+      }
+      
+      // Update button states
+      buttons.forEach(button => {
+        button.classList.remove('bg-[var(--text-primary)]', 'text-white');
+        button.classList.add('wire-button');
+      });
+      
+      // Highlight active button
+      const activeButton = document.querySelector(`[data-action*="${viewName}"]`);
+      if (activeButton) {
+        activeButton.classList.remove('wire-button');
+        activeButton.classList.add('bg-[var(--text-primary)]', 'text-white');
+      }
+    }
+    
+    // Add event listeners
+    document.querySelector('[data-action*="showToday"]')?.addEventListener('click', () => showView('today'));
+    document.querySelector('[data-action*="showWeek"]')?.addEventListener('click', () => showView('week'));
+    document.querySelector('[data-action*="showMonth"]')?.addEventListener('click', () => showView('month'));
+    
+    // Show today view by default
+    showView('today');
+  });
+</script>

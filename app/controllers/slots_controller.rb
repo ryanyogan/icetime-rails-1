@@ -10,9 +10,17 @@ class SlotsController < ApplicationController
     else
                Slot.open.upcoming
     end
+    
+    # Enable Turbo Stream updates for slots index
+    respond_to do |format|
+      format.html
+      format.turbo_stream { render turbo_stream: turbo_stream.replace("slots-index", template: "slots/index") }
+    end
   end
 
   def show
+    # Load the slot with necessary associations
+    @slot = Slot.includes(:trainer, :bookings, :messages).find(params[:id])
   end
 
   def new
@@ -55,7 +63,7 @@ class SlotsController < ApplicationController
   end
 
   def slot_params
-    params.require(:slot).permit(:start_time, :end_time, :location, :capacity, :description, :status)
+    params.require(:slot).permit(:start_time, :end_time, :location, :capacity, :description, :status, :travel_time, :fee)
   end
 
   def require_trainer

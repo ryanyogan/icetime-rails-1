@@ -1,0 +1,52 @@
+<div id="notifications" class="space-y-3">
+  <% if user.notifications.any? %>
+    <% user.notifications.recent.limit(20).each do |notification| %>
+      <div id="<%= dom_id(notification) %>" class="wire-card p-4 <%= 'border-l-4 border-[var(--text-primary)]' unless notification.read %> <%= 'opacity-70' if notification.read %>">
+        <div class="flex items-start justify-between">
+          <div class="flex-1">
+            <div class="flex items-center space-x-2 mb-1">
+              <h4 class="text-sm font-black text-[var(--text-primary)] uppercase">
+                <%= notification.title %>
+              </h4>
+              <% unless notification.read %>
+                <span class="w-2 h-2 bg-[var(--text-primary)] rounded-full"></span>
+              <% end %>
+            </div>
+            <p class="text-sm text-[var(--text-secondary)] font-bold uppercase mb-2">
+              <%= notification.message %>
+            </p>
+            <div class="flex items-center space-x-4 text-xs text-[var(--text-muted)]">
+              <span class="font-bold uppercase">
+                <%= time_ago_in_words(notification.created_at) %> ago
+              </span>
+              <% if notification.slot.present? %>
+                <span class="font-bold uppercase">
+                  <%= notification.slot.location %>
+                </span>
+              <% end %>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2">
+            <% if notification.slot.present? %>
+              <%= link_to slot_path(notification.slot), class: "wire-link text-xs font-bold" do %>
+                VIEW SESSION
+              <% end %>
+            <% end %>
+            <% unless notification.read %>
+              <%= button_to "MARK READ", mark_as_read_notification_path(notification), 
+                  method: :patch, 
+                  class: "wire-button text-xs font-bold px-2 py-1" %>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  <% else %>
+    <div class="wire-card p-6 text-center">
+      <div class="w-16 h-16 border-2 border-[var(--text-primary)] flex items-center justify-center mx-auto mb-4">
+        <div class="w-8 h-8 border-2 border-[var(--text-primary)]"></div>
+      </div>
+      <p class="text-[var(--text-muted)] font-bold uppercase">No notifications yet</p>
+    </div>
+  <% end %>
+</div>

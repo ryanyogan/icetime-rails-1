@@ -1,161 +1,251 @@
-<div class="space-y-4">
-  <div class="flex justify-between items-center mb-4">
-    <%= link_to "← Back", slots_path, class: "text-sm hover:text-green-300" %>
+<div class="space-y-8">
+  <!-- Navigation -->
+  <div class="flex items-center space-x-2 text-sm">
+    <%= link_to slots_path, class: "flex items-center wire-link" do %>
+      <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+      </svg>
+      BACK TO SESSIONS
+    <% end %>
   </div>
-  
-  <!-- Slot Details Card -->
-  <div class="border border-green-400 p-4 space-y-3">
-    <!-- Header with Availability -->
-    <div class="flex justify-between items-start mb-3">
+
+  <!-- Session Header -->
+  <div class="wire-card p-8">
+    <div class="flex items-start justify-between mb-6">
       <div class="flex-1">
-        <h2 class="text-xl font-bold mb-1"><%= @slot.location %></h2>
-        <div class="text-sm text-green-300"><%= @slot.formatted_date %></div>
+        <h1 class="text-4xl font-black text-[var(--text-primary)] mb-2 uppercase"><%= @slot.location %></h1>
+        <div class="flex items-center space-x-6 text-[var(--text-muted)]">
+          <div class="flex items-center space-x-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <span class="font-bold uppercase"><%= @slot.formatted_date %></span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+            </svg>
+            <span class="font-bold uppercase"><%= @slot.formatted_time_range %></span>
+          </div>
+        </div>
       </div>
-      <div class="text-center">
-        <div class="text-2xl font-bold <%= @slot.full? ? 'text-red-400' : 'text-green-400' %>">
+      
+      <div class="text-right">
+        <div class="text-4xl font-black <%= @slot.full? ? 'text-[var(--text-muted)]' : 'text-[var(--text-primary)]' %>">
           <%= @slot.available_spots %>
         </div>
-        <div class="text-xs text-green-600">of <%= @slot.capacity %></div>
-        <div class="text-xs text-green-600">available</div>
+        <p class="text-[var(--text-muted)] text-sm font-bold uppercase">of <%= @slot.capacity %> spots available</p>
       </div>
     </div>
-    <!-- Time -->
-    <div class="border-t border-green-800 pt-3">
-      <div class="text-xs text-green-600 mb-1">TIME</div>
-      <div class="font-bold"><%= @slot.formatted_time_range %></div>
+
+    <!-- Status and Actions -->
+    <div class="flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <!-- Status Badge -->
+        <% if @slot.status == "open" %>
+          <span class="wire-badge px-3 py-1">
+            OPEN FOR BOOKING
+          </span>
+        <% else %>
+          <span class="wire-badge px-3 py-1">
+            <%= @slot.status.upcase %>
+          </span>
+        <% end %>
+
+        <!-- User Status Badge -->
+        <% if Current.user.skater? %>
+          <% if @slot.booked_by?(Current.user) %>
+            <span class="wire-badge px-3 py-1">
+              YOU'RE APPROVED
+            </span>
+          <% elsif @slot.requested_by?(Current.user) %>
+            <span class="wire-badge px-3 py-1">
+              PENDING APPROVAL
+            </span>
+          <% end %>
+        <% end %>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center space-x-3">
+        <% if Current.user.trainer? && @slot.trainer == Current.user %>
+          <%= link_to edit_slot_path(@slot), class: "wire-link" do %>
+            EDIT SESSION
+          <% end %>
+        <% elsif Current.user.skater? && !@slot.booked_by?(Current.user) && !@slot.requested_by?(Current.user) && !@slot.full? && @slot.status == "open" %>
+          <%= form_with model: [@slot, Booking.new], class: "inline" do |f| %>
+            <%= f.submit "REQUEST TO JOIN", class: "wire-button px-6 py-2 font-bold" %>
+          <% end %>
+        <% end %>
     </div>
-    <!-- Trainer -->
-    <div class="border-t border-green-800 pt-3">
-      <div class="text-xs text-green-600 mb-1">TRAINER</div>
-      <div class="font-bold"><%= @slot.trainer.name %></div>
     </div>
+
     <!-- Description -->
     <% if @slot.description.present? %>
-      <div class="border-t border-green-800 pt-3">
-        <div class="text-xs text-green-600 mb-1">DESCRIPTION</div>
-        <div class="text-sm whitespace-pre-wrap"><%= @slot.description %></div>
+      <div class="mt-6 pt-6 border-t-2 border-[var(--text-primary)]">
+        <h3 class="text-xl font-black text-[var(--text-primary)] mb-2 uppercase">About This Session</h3>
+        <p class="text-[var(--text-secondary)] leading-relaxed font-bold uppercase"><%= @slot.description %></p>
       </div>
     <% end %>
-    <!-- Status -->
-    <div class="border-t border-green-800 pt-3">
-      <div class="text-xs text-green-600 mb-1">STATUS</div>
-      <div class="font-bold uppercase <%= @slot.status == 'open' ? 'text-green-400' : 'text-red-400' %>">
-        <%= @slot.status %>
+
+    <!-- Trainer Info -->
+    <div class="mt-6 pt-6 border-t-2 border-[var(--text-primary)]">
+      <h3 class="text-xl font-black text-[var(--text-primary)] mb-3 uppercase">Trainer</h3>
+      <div class="flex items-center space-x-3">
+        <div class="w-12 h-12 border-2 border-[var(--text-primary)] flex items-center justify-center">
+          <span class="text-lg font-black text-[var(--text-primary)]">
+            <%= @slot.trainer.name.first.upcase %>
+          </span>
+        </div>
+        <div>
+          <p class="font-black text-[var(--text-primary)] uppercase"><%= @slot.trainer.name %></p>
+          <p class="text-sm text-[var(--text-muted)] font-bold uppercase">Professional Ice Hockey Trainer</p>
+        </div>
       </div>
     </div>
   </div>
-  
-  <!-- Booking Action (Skaters Only) -->
-  <% if Current.user.skater? %>
-    <% booking = @slot.bookings.find_by(user: Current.user) %>
-    
-    <% if booking %>
-      <!-- Already Booked -->
-      <div class="border border-green-400 bg-green-900 bg-opacity-20 p-4 text-center">
-        <div class="text-green-300 font-bold mb-2">✓ You're Registered</div>
-        <%= button_to "Cancel Booking", slot_booking_path(@slot, booking), 
-            method: :delete,
-            data: { turbo_confirm: "Are you sure you want to cancel?" },
-            class: "w-full border border-red-400 text-red-400 p-3 hover:bg-red-400 hover:text-black text-sm" %>
+
+  <!-- Main Content Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+    <!-- Participants Section -->
+    <div class="wire-card">
+      <div class="p-6 border-b-2 border-[var(--text-primary)]">
+        <h3 class="text-xl font-black text-[var(--text-primary)] uppercase">Participants</h3>
+        <p class="text-[var(--text-muted)] text-sm mt-1 font-bold uppercase">
+          <% if Current.user.trainer? && @slot.trainer == Current.user %>
+            Manage booking requests and approved skaters
+          <% else %>
+            Approved skaters for this session
+          <% end %>
+        </p>
       </div>
-    <% elsif @slot.full? %>
-      <!-- Full -->
-      <div class="border border-red-400 bg-red-900 bg-opacity-20 text-red-400 p-4 text-center">
-        <div class="font-bold mb-1">SLOT FULL</div>
-        <div class="text-xs">This training session is at capacity</div>
-      </div>
-    <% elsif @slot.status == "open" %>
-      <!-- Available to Book -->
-      <%= button_to "Claim Your Spot", slot_bookings_path(@slot),
-          class: "w-full border-2 border-green-400 bg-green-900 bg-opacity-30 p-4 hover:bg-green-400 hover:text-black font-bold text-lg" %>
-    <% else %>
-      <!-- Not Available -->
-      <div class="border border-yellow-400 text-yellow-400 p-4 text-center">
-        <div class="font-bold mb-1">NOT AVAILABLE</div>
-        <div class="text-xs">This slot is <%= @slot.status %></div>
-      </div>
-    <% end %>
-  <% end %>
-  
-  <!-- Registered Skaters List -->
-  <div class="border border-green-400 p-4">
-    <div class="text-xs text-green-600 mb-3 font-bold">
-      REGISTERED SKATERS (<%= @slot.bookings.confirmed.count %>)
-    </div>
-    
-    <div id="bookings">
-      <%= turbo_stream_from @slot %>
       
-      <% if @slot.bookings.confirmed.any? %>
-        <div class="space-y-2">
-          <% @slot.bookings.confirmed.includes(:user).each do |booking| %>
-            <div class="flex justify-between items-center p-2 border-b border-green-800 last:border-0">
-              <div class="flex-1">
-                <div class="font-bold text-sm"><%= booking.user.name %></div>
-                <div class="text-xs text-green-600">
-                  Joined <%= time_ago_in_words(booking.created_at) %> ago
-                </div>
-              </div>
-              
-              <!-- Trainer can remove bookings -->
-              <% if Current.user == @slot.trainer %>
-                <%= button_to slot_booking_path(@slot, booking), 
-                    method: :delete,
-                    data: { turbo_confirm: "Remove #{booking.user.name}?" },
-                    class: "text-red-400 hover:text-red-300 text-xs px-2 py-1 border border-red-400" do %>
-                  Remove
+      <div class="p-6">
+        <!-- Pending Requests (Trainer Only) -->
+        <% if Current.user.trainer? && @slot.trainer == Current.user %>
+          <% pending_bookings = @slot.bookings.pending.includes(:user) %>
+          <% if pending_bookings.any? %>
+            <div class="mb-6">
+              <h4 class="text-sm font-bold text-[var(--text-primary)] mb-3 uppercase">Pending Requests</h4>
+              <div class="space-y-3">
+                <% pending_bookings.each do |booking| %>
+                  <div class="wire-card p-4">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center space-x-3">
+                        <div class="w-8 h-8 border-2 border-[var(--text-primary)] flex items-center justify-center">
+                          <span class="text-sm font-black text-[var(--text-primary)]">
+                            <%= booking.user.name.first.upcase %>
+                          </span>
+                        </div>
+                        <div>
+                          <p class="text-sm font-black text-[var(--text-primary)] uppercase"><%= booking.user.name %></p>
+                          <p class="text-xs text-[var(--text-muted)] font-bold uppercase">Requested <%= time_ago_in_words(booking.created_at) %> ago</p>
+                        </div>
+                      </div>
+                      <div class="flex items-center space-x-2">
+                        <%= button_to "APPROVE", approve_slot_booking_path(@slot, booking), method: :patch, class: "wire-button px-3 py-1 text-sm font-bold" %>
+                        <%= button_to "REJECT", reject_slot_booking_path(@slot, booking), method: :patch, class: "wire-button px-3 py-1 text-sm font-bold" %>
+                      </div>
+                    </div>
+                  </div>
                 <% end %>
-              <% end %>
+              </div>
             </div>
           <% end %>
-        </div>
-      <% else %>
-        <div class="text-center text-green-600 text-sm py-4">
-          No skaters registered yet
-        </div>
-      <% end %>
-    </div>
-  </div>
-  
-  <!-- Chat Section -->
-  <div class="border border-green-400">
-    <!-- Chat Header -->
-    <div class="p-3 border-b border-green-400 bg-green-900 bg-opacity-10">
-      <div class="text-xs text-green-600 font-bold">CHAT</div>
-      <div class="text-xs text-green-600">Talk with trainer and other skaters</div>
-    </div>
-    
-    <!-- Messages Container -->
-    <%= turbo_stream_from [@slot, "messages"] %>
-    
-    <div id="messages" 
-         class="p-3 space-y-2 overflow-y-auto"
-         style="height: 300px; max-height: 50vh;"
-         data-controller="chat-scroll">
-      <% if @slot.messages.any? %>
-        <%= render @slot.messages.includes(:user).order(created_at: :asc) %>
-      <% else %>
-        <div class="text-center text-green-600 text-sm py-8">
-          No messages yet. Start the conversation!
-        </div>
-      <% end %>
-    </div>
-    
-    <!-- Message Form -->
-    <div class="p-3 border-t border-green-400 bg-black">
-      <%= render "messages/form", slot: @slot %>
-    </div>
-  </div>
-  
-  <!-- Trainer Actions -->
+        <% end %>
+
+        <!-- Approved Participants -->
+        <% approved_bookings = @slot.bookings.approved.includes(:user) %>
+        <% if approved_bookings.any? %>
+          <div>
+            <h4 class="text-sm font-bold text-[var(--text-primary)] mb-3 uppercase">
+              Approved Participants (<%= approved_bookings.count %>/<%= @slot.capacity %>)
+            </h4>
+            <div class="space-y-2">
+              <% approved_bookings.each do |booking| %>
+                <div class="wire-card p-3">
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-3">
+                      <div class="w-8 h-8 border-2 border-[var(--text-primary)] flex items-center justify-center">
+                        <span class="text-sm font-black text-[var(--text-primary)]">
+                          <%= booking.user.name.first.upcase %>
+                        </span>
+                      </div>
+                      <div>
+                        <p class="text-sm font-black text-[var(--text-primary)] uppercase"><%= booking.user.name %></p>
+                        <p class="text-xs text-[var(--text-muted)] font-bold uppercase">Joined <%= time_ago_in_words(booking.updated_at) %> ago</p>
+                      </div>
+                    </div>
   <% if Current.user.trainer? && @slot.trainer == Current.user %>
-    <div class="flex gap-2">
-      <%= link_to "Edit Slot", edit_slot_path(@slot), 
-          class: "flex-1 text-center border border-green-400 p-3 hover:bg-green-400 hover:text-black text-sm" %>
-      <%= button_to "Delete", slot_path(@slot), 
-          method: :delete, 
-          data: { turbo_confirm: "Delete this slot and all bookings?" },
-          class: "flex-1 border border-red-400 text-red-400 p-3 hover:bg-red-400 hover:text-black text-sm" %>
+                      <%= link_to slot_booking_path(@slot, booking), method: :delete, 
+                          confirm: "Remove #{booking.user.name} from this session?",
+                          class: "wire-button px-2 py-1 text-xs font-bold" do %>
+                        REMOVE
+                      <% end %>
+                    <% end %>
+                  </div>
+                </div>
+              <% end %>
+            </div>
+          </div>
+        <% else %>
+          <div class="text-center py-8">
+            <div class="w-16 h-16 border-2 border-[var(--text-primary)] flex items-center justify-center mx-auto mb-4">
+              <div class="w-8 h-8 border-2 border-[var(--text-primary)]"></div>
+            </div>
+            <p class="text-[var(--text-muted)] font-bold uppercase">No participants yet</p>
+          </div>
+        <% end %>
+      </div>
+    </div>
+
+    <!-- Chat Section -->
+    <div class="wire-card">
+      <div class="p-6 border-b-2 border-[var(--text-primary)]">
+        <h3 class="text-xl font-black text-[var(--text-primary)] uppercase">Session Chat</h3>
+        <p class="text-[var(--text-muted)] text-sm mt-1 font-bold uppercase">
+          <% if @slot.can_user_chat?(Current.user) %>
+            Communicate with trainer and other participants
+          <% else %>
+            Chat available after booking approval
+          <% end %>
+        </p>
+      </div>
+
+      <% if @slot.can_user_chat?(Current.user) %>
+        <!-- Messages Container -->
+        <%= turbo_stream_from [@slot, "messages"] %>
+        
+        <div id="messages"
+             class="p-4 space-y-3 overflow-y-auto h-64"
+             data-controller="chat-scroll">
+          <% if @slot.messages.any? %>
+            <%= render @slot.messages.includes(:user).order(created_at: :asc) %>
+          <% else %>
+            <div class="text-center py-8">
+              <div class="w-16 h-16 border-2 border-[var(--text-primary)] flex items-center justify-center mx-auto mb-4">
+                <div class="w-8 h-8 border-2 border-[var(--text-primary)]"></div>
+              </div>
+              <p class="text-[var(--text-muted)] text-sm font-bold uppercase">No messages yet. Start the conversation!</p>
     </div>
   <% end %>
+</div>
+
+        <!-- Message Form -->
+        <div class="p-4 border-t-2 border-[var(--text-primary)]">
+          <%= render "messages/form", slot: @slot %>
+        </div>
+      <% else %>
+        <div class="p-6">
+          <div class="text-center py-8">
+            <div class="w-16 h-16 border-2 border-[var(--text-primary)] flex items-center justify-center mx-auto mb-4">
+              <div class="w-8 h-8 border-2 border-[var(--text-primary)]"></div>
+            </div>
+            <h4 class="text-sm font-black text-[var(--text-primary)] mb-2 uppercase">Chat Locked</h4>
+            <p class="text-[var(--text-muted)] text-sm font-bold uppercase">Request to join this session to access the chat</p>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  </div>
 </div>

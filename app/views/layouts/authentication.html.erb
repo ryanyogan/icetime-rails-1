@@ -1,50 +1,155 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title>IceTime</title>
-    <meta
-      name="viewport"
-      content="width=device-width,initial-scale=1,maximum-scale=1"
-    >
+    <title>IceTime - Hockey Training Scheduler</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Professional ice hockey training scheduler for trainers and skaters">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+        <%# Inter for clean, modern aesthetic %>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+
+    <style>
+      :root {
+        /* Wire Sketch Theme */
+        --bg-primary: #ffffff;
+        --bg-secondary: #fafafa;
+        --bg-tertiary: #f5f5f5;
+        --bg-card: #ffffff;
+        --border: #e0e0e0;
+        --border-light: #f0f0f0;
+        --text-primary: #000000;
+        --text-secondary: #333333;
+        --text-muted: #666666;
+        --text-light: #999999;
+        --accent-blue: #000000;
+        --accent-blue-hover: #333333;
+        --accent-green: #000000;
+        --accent-red: #000000;
+        --accent-orange: #000000;
+        --accent-purple: #000000;
+        --wire-border: 2px solid #000000;
+        --wire-border-thin: 1px solid #000000;
+        --wire-dashed: 2px dashed #cccccc;
+      }
+      
+      /* Wire sketch styling */
+      .wire-card {
+        border: var(--wire-border);
+        background: var(--bg-card);
+        position: relative;
+      }
+      
+      .wire-card::before {
+        content: '';
+        position: absolute;
+        top: -1px;
+        left: -1px;
+        right: -1px;
+        bottom: -1px;
+        border: var(--wire-border);
+        pointer-events: none;
+      }
+      
+      .wire-button {
+        border: var(--wire-border);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.1s ease;
+      }
+      
+      .wire-button:hover {
+        background: var(--text-primary);
+        color: var(--bg-card);
+      }
+      
+      .wire-link {
+        color: var(--text-primary);
+        text-decoration: underline;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 0.875rem;
+      }
+      
+      .wire-link:hover {
+        color: var(--text-muted);
+      }
+      
+      .wire-input {
+        border: var(--wire-border);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+      
+      .wire-input:focus {
+        outline: none;
+        border: var(--wire-border);
+        box-shadow: 0 0 0 2px var(--text-primary);
+      }
+      
+      .wire-badge {
+        border: var(--wire-border);
+        background: var(--bg-card);
+        color: var(--text-primary);
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        font-size: 0.75rem;
+      }
+    </style>
   </head>
 
-  <body class="bg-black text-green-400 font-mono min-h-screen">
+  <body class="bg-[var(--bg-secondary)] font-sans min-h-screen antialiased">
     <div class="flex flex-col min-h-screen">
-      <!-- Header -->
-      <div class="p-4 border-b border-green-400">
-        <h1 class="text-xl sm:text-2xl text-center">ICETIME v1.0</h1>
-        <p class="text-xs sm:text-sm text-center text-green-600">Ice Hockey Training Scheduler</p>
+      <!-- Wire Sketch Header -->
+      <div class="py-8 px-4">
+        <div class="text-center">
+          <h1 class="text-4xl font-black text-[var(--text-primary)] mb-2">ICETIME</h1>
+          <p class="text-[var(--text-muted)] font-bold uppercase text-sm">Professional ice hockey training scheduler</p>
+        </div>
       </div>
+
       <!-- Main Content -->
-      <div class="flex-1 flex items-center justify-center p-4">
-        <div class="w-full max-w-md">
-          <!-- Flash messages -->
+      <div class="flex-1 flex items-center justify-center px-4 pb-8">
+        <div class="w-full max-w-md wire-card p-8">
+          <!-- Wire Sketch Flash messages -->
           <% if notice %>
-            <div class="border border-green-400 p-3 mb-4 text-sm">
-              >
-              <%= notice %>
+            <div class="mb-6 p-4 wire-card">
+              <div class="flex items-center space-x-3">
+                <div class="w-3 h-3 border-2 border-[var(--text-primary)]"></div>
+                <span class="text-[var(--text-primary)] font-bold text-sm uppercase"><%= notice %></span>
+              </div>
             </div>
           <% end %>
-
+          
           <% if alert %>
-            <div class="border border-red-400 text-red-400 p-3 mb-4 text-sm">
-              > ERROR:
-              <%= alert %>
+            <div class="mb-6 p-4 wire-card">
+              <div class="flex items-center space-x-3">
+                <div class="w-3 h-3 border-2 border-[var(--text-primary)]"></div>
+                <span class="text-[var(--text-primary)] font-bold text-sm uppercase"><%= alert %></span>
+              </div>
             </div>
           <% end %>
 
           <%= yield %>
         </div>
       </div>
-      <!-- Footer -->
-      <div class="p-4 border-t border-green-400 text-center text-xs">
+
+      <!-- Wire Sketch Footer -->
+      <div class="py-4 text-center text-sm text-[var(--text-muted)] font-bold uppercase">
         <p>Built with Rails 8</p>
       </div>
     </div>

@@ -1,0 +1,67 @@
+<% if event[:event_type] == 'pending_request' %>
+  <div class="timeline-event p-2 text-xs wire-card cursor-pointer hover:bg-[var(--bg-hover)] border-l-4 border-yellow-500 bg-yellow-50">
+    <div class="font-bold uppercase truncate text-yellow-700">PENDING REQUEST</div>
+    <div class="font-bold uppercase truncate"><%= event[:location] %></div>
+    <div class="text-[var(--text-muted)] font-bold uppercase">
+      <%= Time.parse(event[:start_time]).strftime('%I:%M %p') %> - <%= Time.parse(event[:end_time]).strftime('%I:%M %p') %>
+    </div>
+    <div class="text-yellow-600 font-bold uppercase"><%= event[:skater_name] %> wants to join</div>
+    <div class="flex space-x-1 mt-2">
+      <%= button_to "APPROVE", approve_slot_booking_path(event[:slot_id], event[:booking_id]), 
+          method: :patch, 
+          class: "wire-button px-2 py-1 text-xs font-bold bg-green-500 text-white",
+          data: { turbo_frame: "_top" } %>
+      <%= button_to "DENY", reject_slot_booking_path(event[:slot_id], event[:booking_id]), 
+          method: :patch, 
+          class: "wire-button px-2 py-1 text-xs font-bold bg-red-500 text-white",
+          data: { turbo_frame: "_top" } %>
+    </div>
+  </div>
+<% else %>
+  <% start_time = Time.parse(event[:start_time]) %>
+  <% end_time = Time.parse(event[:end_time]) %>
+  <% duration = (end_time - start_time) / 60 %>
+  <% travel_time = event[:travel_time] || 0 %>
+  <% total_time = duration + (travel_time * 2) %>
+  <% width_percent = [(total_time / (8 * 60)) * 100, 100].min %>
+  
+  <div class="timeline-event wire-card p-4 relative" style="width: <%= width_percent %>%; max-width: 100%;">
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center space-x-2">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+        <span class="font-bold text-sm">
+          <%= start_time.strftime('%I:%M %p') %> - <%= end_time.strftime('%I:%M %p') %>
+        </span>
+      </div>
+      <div class="text-xs font-bold uppercase"><%= duration.round %>min</div>
+    </div>
+    
+    <div class="font-black text-lg mb-1"><%= event[:location] %></div>
+    
+    <div class="flex items-center justify-between text-xs">
+      <div class="flex items-center space-x-3">
+        <% if travel_time > 0 %>
+          <span class="font-bold"><%= travel_time %>min travel</span>
+        <% end %>
+        <span class="font-bold"><%= event[:available_spots] %>/<%= event[:capacity] %> spots</span>
+      </div>
+      <% if event[:fee] %>
+        <div class="font-bold">$<%= event[:fee] %></div>
+      <% end %>
+    </div>
+    
+    <% if event[:description] %>
+      <div class="text-xs mt-2 font-bold uppercase text-[var(--text-secondary)]">
+        <%= event[:description] %>
+      </div>
+    <% end %>
+    
+    <% if event[:bookings_count] %>
+      <div class="text-xs mt-1 font-bold uppercase text-[var(--text-muted)]">
+        <%= event[:bookings_count] %> participants
+      </div>
+    <% end %>
+  </div>
+<% end %>

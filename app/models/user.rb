@@ -12,6 +12,9 @@ class User < ApplicationRecord
   # Message associations
   has_many :messages, dependent: :destroy
 
+  # Notification associations
+  has_many :notifications, dependent: :destroy
+
   validates :email_address, presence: true, uniqueness: true, format: { with: URI::MailTo::EMAIL_REGEXP }
   validates :name, presence: true
   validates :role, inclusion: { in: %w[trainer skater] }

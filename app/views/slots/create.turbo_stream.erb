@@ -1,0 +1,15 @@
+<%= turbo_stream.replace "calendar" do %>
+  <div data-controller="timeline-calendar" 
+       data-timeline-calendar-current-date-value="<%= Date.current.iso8601 %>"
+       data-timeline-calendar-events-value="<%= @calendar_events.to_json %>"
+       data-timeline-calendar-user-role-value="<%= Current.user.role %>">
+    <!-- Timeline will be re-rendered here -->
+  </div>
+<% end %>
+
+<%= turbo_stream.prepend "flash-messages" do %>
+  <div class="wire-card p-4 mb-4">
+    <div class="w-3 h-3 border-2 border-[var(--text-primary)] mb-2"></div>
+    <p class="text-[var(--text-primary)] font-bold text-sm uppercase">Session created successfully!</p>
+  </div>
+<% end %>

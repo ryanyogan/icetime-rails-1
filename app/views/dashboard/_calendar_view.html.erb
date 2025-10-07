@@ -1,0 +1,48 @@
+<div id="calendar_view" data-controller="timeline-calendar" 
+     data-timeline-calendar-current-date-value="<%= (current_date || Date.current).iso8601 %>"
+     data-timeline-calendar-events-value="<%= calendar_events.to_json %>"
+     data-timeline-calendar-user-role-value="<%= user_role %>">
+  
+  <!-- Timeline Header -->
+  <div class="flex items-center justify-between mb-6">
+    <div class="flex items-center gap-4">
+      <button class="wire-button px-3 py-2 text-sm font-bold" data-action="click->timeline-calendar#previousWeek">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path>
+        </svg>
+      </button>
+      <div class="text-center">
+        <div class="text-xl font-black text-[var(--text-primary)] uppercase" data-timeline-calendar-target="weekRange">
+          <% if view_mode == 'week' %>
+            <% start_week = (current_date || Date.current).beginning_of_week %>
+            <% end_week = (current_date || Date.current).end_of_week %>
+            <%= start_week.strftime('%b %d') %> - <%= end_week.strftime('%b %d') %>
+          <% else %>
+            <%= (current_date || Date.current).strftime('%B %Y') %>
+          <% end %>
+        </div>
+      </div>
+      <button class="wire-button px-3 py-2 text-sm font-bold" data-action="click->timeline-calendar#nextWeek">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path>
+        </svg>
+      </button>
+    </div>
+    <div class="flex gap-2">
+      <button class="wire-button px-3 py-2 text-sm font-bold <%= 'bg-[var(--text-primary)] text-white' if view_mode == 'week' %>" 
+              data-action="click->timeline-calendar#showWeek" data-timeline-calendar-target="weekButton">WEEK</button>
+      <button class="wire-button px-3 py-2 text-sm font-bold <%= 'bg-[var(--text-primary)] text-white' if view_mode == 'month' %>" 
+              data-action="click->timeline-calendar#showMonth" data-timeline-calendar-target="monthButton">MONTH</button>
+      <button class="wire-button px-3 py-2 text-sm font-bold" data-action="click->timeline-calendar#goToToday">TODAY</button>
+    </div>
+  </div>
+
+  <!-- Timeline View -->
+  <div data-timeline-calendar-target="timeline" class="space-y-4">
+    <% if view_mode == 'week' %>
+      <%= render "dashboard/timeline_week", current_date: current_date || Date.current, calendar_events: calendar_events %>
+    <% else %>
+      <%= render "dashboard/timeline_month", current_date: current_date || Date.current, calendar_events: calendar_events %>
+    <% end %>
+  </div>
+</div>

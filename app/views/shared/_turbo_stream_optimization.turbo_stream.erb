@@ -1,0 +1,28 @@
+<%# Advanced Turbo Stream optimizations for real-time updates %>
+
+<%# Replace existing content with updates %>
+<%= turbo_stream.replace "dashboard" do %>
+  <%= render "dashboard/index" %>
+<% end %>
+
+<%# Optimize slot updates with replacement %>
+<%= turbo_stream.replace "slots-index" do %>
+  <%= render "slots/index" %>
+<% end %>
+
+<%# Real-time notification updates %>
+<%= turbo_stream.replace "notifications" do %>
+  <%= render "notifications/notification_list", user: Current.user %>
+<% end %>
+
+<%# Calendar updates with replacement %>
+<%= turbo_stream.replace "calendar_view" do %>
+  <%= render "dashboard/calendar_view", 
+              calendar_events: @calendar_events, 
+              user_role: Current.user.role %>
+<% end %>
+
+<%# Chat updates with replacement %>
+<%= turbo_stream.replace "messages" do %>
+  <%= render @slot.messages.includes(:user).order(created_at: :asc) %>
+<% end %>

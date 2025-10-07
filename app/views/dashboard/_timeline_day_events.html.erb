@@ -1,0 +1,16 @@
+<% if events.empty? %>
+  <div class="text-center py-8">
+    <div class="w-12 h-12 border-2 border-[var(--text-primary)] flex items-center justify-center mx-auto mb-3">
+      <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path>
+      </svg>
+    </div>
+    <p class="text-sm font-bold uppercase text-[var(--text-muted)]">No sessions scheduled</p>
+  </div>
+<% else %>
+  <div class="space-y-3">
+    <% events.sort_by { |event| event[:start_time] }.each do |event| %>
+      <%= render "dashboard/timeline_event", event: event %>
+    <% end %>
+  </div>
+<% end %>

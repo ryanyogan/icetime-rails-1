@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_07_194742) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_07_211238) do
   create_table "bookings", force: :cascade do |t|
     t.integer "user_id", null: false
     t.integer "slot_id", null: false
@@ -34,6 +34,21 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_07_194742) do
     t.index ["user_id"], name: "index_messages_on_user_id"
   end
 
+  create_table "notifications", force: :cascade do |t|
+    t.integer "user_id", null: false
+    t.integer "slot_id", null: false
+    t.integer "booking_id", null: false
+    t.string "notification_type"
+    t.string "title"
+    t.text "message"
+    t.boolean "read"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["booking_id"], name: "index_notifications_on_booking_id"
+    t.index ["slot_id"], name: "index_notifications_on_slot_id"
+    t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -53,6 +68,8 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_07_194742) do
     t.string "status", default: "open", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.integer "travel_time"
+    t.decimal "fee", precision: 8, scale: 2
     t.index ["start_time"], name: "index_slots_on_start_time"
     t.index ["status"], name: "index_slots_on_status"
     t.index ["trainer_id"], name: "index_slots_on_trainer_id"
@@ -73,6 +90,9 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_07_194742) do
   add_foreign_key "bookings", "users"
   add_foreign_key "messages", "slots"
   add_foreign_key "messages", "users"
+  add_foreign_key "notifications", "bookings"
+  add_foreign_key "notifications", "slots"
+  add_foreign_key "notifications", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "slots", "users", column: "trainer_id"
 end

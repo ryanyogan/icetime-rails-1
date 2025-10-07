@@ -1,0 +1,34 @@
+<div class="space-y-4">
+  <% start_of_month = @current_date.beginning_of_month %>
+  <% end_of_month = @current_date.end_of_month %>
+  <% start_calendar = start_of_month.beginning_of_week %>
+  <% end_calendar = end_of_month.end_of_week %>
+  
+  <% weeks = (start_calendar..end_calendar).to_a.in_groups_of(7) %>
+  
+  <% weeks.each_with_index do |week, week_index| %>
+    <div class="timeline-week">
+      <div class="flex items-center justify-between mb-3 p-3 border-b-2 border-[var(--text-primary)]">
+        <div class="text-lg font-black">Week <%= week_index + 1 %></div>
+        <div class="text-sm font-bold uppercase">
+          <%= week.first.strftime('%b %d') %> - <%= week.last.strftime('%b %d') %>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-7 gap-2">
+        <% week.each do |date| %>
+          <% day_events = @calendar_events.select { |event| Date.parse(event[:start_time]) == date } %>
+          <% is_today = date == Date.current %>
+          <% is_current_month = date.month == @current_date.month %>
+          
+          <div class="timeline-day-mini <%= 'text-[var(--text-primary)]' if is_current_month %> <%= 'text-[var(--text-muted)]' unless is_current_month %> <%= 'bg-[var(--text-primary)] text-white' if is_today %>" data-date="<%= date.iso8601 %>">
+            <div class="text-center font-black text-sm mb-2"><%= date.day %></div>
+            <div class="events-container space-y-1">
+              <%= render "dashboard/timeline_day_events_mini", events: day_events, date: date %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>

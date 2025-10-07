@@ -1,21 +1,33 @@
-<div class="<%= message.own_message?(Current.user) ? 'text-right' : 'text-left' %> mb-3">
-  <div class="inline-block max-w-[80%]">
+<div class="<%= message.own_message?(Current.user) ? 'flex justify-end' : 'flex justify-start' %> mb-3">
+  <div class="max-w-[85%]">
     <% unless message.own_message?(Current.user) %>
-      <div class="text-xs text-green-600 mb-1">
-        <%= message.user.name %>
+      <div class="flex items-center space-x-2 mb-1">
+        <div class="w-5 h-5 border-2 border-[var(--text-primary)] flex items-center justify-center">
+          <span class="text-xs font-black text-[var(--text-primary)]">
+            <%= message.user.name.first.upcase %>
+          </span>
+        </div>
+        <span class="text-xs font-black text-[var(--text-primary)] uppercase">
+          <%= message.user.name %>
+        </span>
+        <span class="text-xs text-[var(--text-muted)] font-bold uppercase">
+          <%= message.created_at.strftime("%I:%M %p") %>
+        </span>
       </div>
     <% end %>
-    
-    <div class="<%= message.own_message?(Current.user) ? 
-                    'bg-green-900 bg-opacity-40 border-green-400' : 
-                    'bg-green-900 bg-opacity-20 border-green-800' %> 
-                 border p-3 rounded-lg">
-      <div class="text-sm whitespace-pre-wrap break-words">
+
+    <div class="<%= message.own_message?(Current.user) ?
+                    'bg-[var(--text-primary)] text-white' :
+                    'wire-card' %>
+                 px-3 py-2">
+      <div class="text-sm whitespace-pre-wrap break-words leading-relaxed font-bold">
         <%= message.body %>
       </div>
-      <div class="text-xs text-green-600 mt-1">
-        <%= message.created_at.strftime("%I:%M %p") %>
-      </div>
+      <% if message.own_message?(Current.user) %>
+        <div class="text-xs text-white/70 mt-1 text-right font-bold">
+          <%= message.created_at.strftime("%I:%M %p") %>
+        </div>
+      <% end %>
     </div>
   </div>
 </div>

@@ -1,0 +1,16 @@
+<% if events.empty? %>
+  <div class="text-center py-2">
+    <div class="w-6 h-6 border border-[var(--text-muted)] flex items-center justify-center mx-auto mb-1">
+      <div class="w-2 h-2 border border-[var(--text-muted)]"></div>
+    </div>
+  </div>
+<% else %>
+  <% events.first(2).each do |event| %>
+    <div class="timeline-event-mini text-xs p-1 wire-card truncate" title="<%= event[:location] %> - <%= Time.parse(event[:start_time]).strftime('%I:%M %p') %>">
+      <%= event[:location] %>
+    </div>
+  <% end %>
+  <% if events.length > 2 %>
+    <div class="text-xs font-bold">+<%= events.length - 2 %> more</div>
+  <% end %>
+<% end %>

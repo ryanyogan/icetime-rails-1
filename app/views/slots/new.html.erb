@@ -1,9 +1,18 @@
-<div class="max-w-2xl mx-auto">
-  <div class="mb-4">
-    <%= link_to "← Back", slots_path, class: "text-sm hover:text-green-300" %>
+<div class="max-w-full mx-auto">
+  <!-- Wire Sketch Navigation -->
+  <div class="flex items-center space-x-2 text-sm mb-6">
+    <%= link_to slots_path, class: "wire-link" do %>
+      <div class="w-4 h-4 border-2 border-[var(--text-primary)] mr-2"></div>
+      BACK TO SESSIONS
+    <% end %>
   </div>
-
-  <h2 class="text-lg font-bold mb-4">> Create Training Slot</h2>
-
-  <%= render "form", slot: @slot %>
+  
+  <div class="wire-card p-8">
+    <div class="mb-6">
+      <h1 class="text-4xl font-black text-[var(--text-primary)] mb-2 uppercase">Create New Session</h1>
+      <p class="text-[var(--text-muted)] font-bold uppercase text-sm">Create a new training session</p>
+    </div>
+    
+    <%= render "form", slot: @slot %>
+  </div>
 </div>

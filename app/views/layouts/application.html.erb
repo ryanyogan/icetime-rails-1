@@ -1,115 +1,394 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
-    <title><%= content_for(:title) || "Icetime" %></title>
-    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title><%= content_for(:title) || "IceTime - Hockey Training Scheduler" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Professional ice hockey training scheduler for trainers and skaters">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
     <%= action_cable_meta_tag %>
 
     <%= yield :head %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%# Enable PWA manifest for installable apps %>
     <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
 
     <link rel="icon" href="/icon.png" type="image/png">
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
+        <%# Inter for clean, modern aesthetic %>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
+
+        <style>
+          :root {
+            /* Wire Sketch Theme */
+            --bg-primary: #ffffff;
+            --bg-secondary: #fafafa;
+            --bg-tertiary: #f5f5f5;
+            --bg-card: #ffffff;
+            --border: #e0e0e0;
+            --border-light: #f0f0f0;
+            --text-primary: #000000;
+            --text-secondary: #333333;
+            --text-muted: #666666;
+            --text-light: #999999;
+            --accent-blue: #000000;
+            --accent-blue-hover: #333333;
+            --accent-green: #000000;
+            --accent-red: #000000;
+            --accent-orange: #000000;
+            --accent-purple: #000000;
+            --wire-border: 2px solid #000000;
+            --wire-border-thin: 1px solid #000000;
+            --wire-dashed: 2px dashed #cccccc;
+          }
+          
+          /* Wire sketch styling */
+          .wire-card {
+            border: var(--wire-border);
+            background: var(--bg-card);
+            position: relative;
+            transition: all 0.2s ease-in-out;
+          }
+
+          /* Turbo loading states */
+          .turbo-loading {
+            opacity: 0.7;
+            pointer-events: none;
+          }
+
+          .turbo-loading .wire-card {
+            animation: pulse 1.5s ease-in-out infinite;
+          }
+
+          @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+          }
+
+          /* Smooth transitions for morphing */
+          [data-turbo-permanent] {
+            transition: all 0.3s ease-in-out;
+          }
+
+          /* Loading indicator */
+          .turbo-loading::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--text-primary);
+            z-index: 9999;
+            animation: loading-bar 1s ease-in-out infinite;
+          }
+
+          @keyframes loading-bar {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+          }
+
+          /* Timeline Calendar Styles */
+          .timeline-day {
+            border: var(--wire-border);
+            border-radius: 0;
+            transition: all 0.2s ease-in-out;
+          }
+
+          .timeline-day:hover {
+            border-color: var(--text-muted);
+          }
+
+          .timeline-event {
+            border: var(--wire-border);
+            border-radius: 0;
+            transition: all 0.2s ease-in-out;
+            cursor: pointer;
+          }
+
+          .timeline-event:hover {
+            border-color: var(--text-muted);
+            transform: translateY(-1px);
+          }
+
+          .timeline-event-mini {
+            border: var(--wire-border-thin);
+            border-radius: 0;
+            font-size: 0.75rem;
+            transition: all 0.2s ease-in-out;
+          }
+
+          .timeline-day-mini {
+            border: var(--wire-border-thin);
+            border-radius: 0;
+            padding: 0.5rem;
+            min-height: 80px;
+            transition: all 0.2s ease-in-out;
+          }
+
+          .timeline-day-mini:hover {
+            border-color: var(--text-muted);
+          }
+
+          .timeline-week {
+            border: var(--wire-border);
+            border-radius: 0;
+            padding: 1rem;
+            transition: all 0.2s ease-in-out;
+          }
+
+          .timeline-week:hover {
+            border-color: var(--text-muted);
+          }
+          
+          .wire-card::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            right: -1px;
+            bottom: -1px;
+            border: var(--wire-border);
+            pointer-events: none;
+          }
+          
+          .wire-button {
+            border: var(--wire-border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: all 0.1s ease;
+          }
+          
+          .wire-button:hover {
+            background: var(--text-primary);
+            color: var(--bg-card);
+          }
+          
+          .wire-link {
+            color: var(--text-primary);
+            text-decoration: underline;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.875rem;
+          }
+          
+          .wire-link:hover {
+            color: var(--text-muted);
+          }
+          
+          .wire-input {
+            border: var(--wire-border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-weight: 500;
+          }
+          
+          .wire-input:focus {
+            outline: none;
+            border: var(--wire-border);
+            box-shadow: 0 0 0 2px var(--text-primary);
+          }
+          
+          .wire-badge {
+            border: var(--wire-border);
+            background: var(--bg-card);
+            color: var(--text-primary);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-size: 0.75rem;
+          }
+        </style>
   </head>
 
-  <body class="bg-black text-green-400 font-mono min-h-screen pb-16">
-    <!-- Mobile Header -->
-    <header class="sticky top-0 bg-black border-b border-green-400 p-3 z-10">
+  <body class="bg-[var(--bg-primary)] text-[var(--text-primary)] font-sans min-h-screen antialiased" data-controller="mobile-menu">
+    <!-- Wire Sketch Header -->
+    <header class="wire-card border-b-0">
+      <div class="max-w-full mx-auto px-4 py-3 md:px-8 md:py-4">
       <div class="flex items-center justify-between">
-        <div class="flex-1">
-          <%= link_to root_path, class: "text-lg font-bold hover:text-green-300" do %>
+          <!-- Logo -->
+          <div class="flex items-center space-x-4">
+            <%= link_to root_path, class: "text-2xl font-black text-[var(--text-primary)] hover:text-[var(--text-muted)] transition-colors" do %>
             ICETIME
+            <% end %>
+            <% if authenticated? %>
+              <div class="hidden sm:flex items-center space-x-3 text-sm">
+                <span class="text-[var(--text-light)]">•</span>
+                <span class="font-bold"><%= Current.user.name.upcase %></span>
+                <span class="wire-badge px-2 py-1">
+                  <%= Current.user.role.upcase %>
+                </span>
+              </div>
+            <% end %>
+          </div>
+
+          <!-- Desktop Navigation -->
+          <% if authenticated? %>
+            <nav class="hidden md:flex items-center space-x-6">
+              <%= link_to root_path, class: "wire-link #{'text-[var(--text-muted)]' if current_page?(root_path)}" do %>
+                DASHBOARD
+              <% end %>
+              <%= link_to slots_path, class: "wire-link #{'text-[var(--text-muted)]' if current_page?(slots_path)}" do %>
+                SESSIONS
+              <% end %>
+                    <%= link_to notifications_path, class: "wire-link #{'text-[var(--text-muted)]' if current_page?(notifications_path)} flex items-center space-x-2" do %>
+                      <div class="relative">
+                        <%= turbo_stream_from "user_#{Current.user.id}_notifications" %>
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <div id="notification_count">
+                          <%= render "notifications/notification_count", user: Current.user %>
+                        </div>
+                      </div>
+                <span>NOTIFICATIONS</span>
+              <% end %>
+              <% if Current.user.trainer? %>
+                <%= link_to new_slot_path, class: "wire-link" do %>
+                  NEW SESSION
+                <% end %>
+              <% end %>
+              <%= link_to "SIGN OUT", session_path(Current.session), method: :delete, class: "wire-link" %>
+            </nav>
+
+            <!-- Mobile Menu Button -->
+            <div class="md:hidden">
+              <button id="mobile-menu-button" 
+                      class="wire-button p-2" 
+                      data-action="click->mobile-menu#toggle">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+              </button>
+            </div>
           <% end %>
         </div>
 
+        <!-- Mobile Dropdown Menu -->
         <% if authenticated? %>
-          <div class="flex items-center space-x-2 text-xs">
-            <span class="hidden sm:inline"><%= Current.user.name %></span>
-            <span class="text-green-600">[<%= Current.user.role %>]</span>
+          <div id="mobile-menu" 
+               class="md:hidden hidden mt-4 pt-4 border-t-2 border-[var(--text-primary)]">
+            <nav class="space-y-3">
+              <%= link_to root_path, 
+                  class: "flex items-center space-x-3 p-3 wire-card #{'text-[var(--text-muted)]' if current_page?(root_path)}",
+                  data: { action: "click->mobile-menu#close" } do %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"></path>
+                </svg>
+                <span class="font-bold uppercase">DASHBOARD</span>
+              <% end %>
+
+              <%= link_to slots_path, 
+                  class: "flex items-center space-x-3 p-3 wire-card #{'text-[var(--text-muted)]' if current_page?(slots_path)}",
+                  data: { action: "click->mobile-menu#close" } do %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"></path>
+                </svg>
+                <span class="font-bold uppercase">SESSIONS</span>
+              <% end %>
+
+              <%= link_to notifications_path, 
+                  class: "flex items-center space-x-3 p-3 wire-card #{'text-[var(--text-muted)]' if current_page?(notifications_path)}",
+                  data: { action: "click->mobile-menu#close" } do %>
+                <div class="relative">
+                  <%= turbo_stream_from "user_#{Current.user.id}_notifications" %>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  <div id="notification_count_mobile">
+                    <%= render "notifications/notification_count", user: Current.user %>
+                  </div>
+                </div>
+                <span class="font-bold uppercase">NOTIFICATIONS</span>
+              <% end %>
+
+              <% if Current.user.trainer? %>
+                <%= link_to new_slot_path, 
+                    class: "flex items-center space-x-3 p-3 wire-card",
+                    data: { action: "click->mobile-menu#close" } do %>
+                  <div class="w-5 h-5 border-2 border-[var(--text-primary)] flex items-center justify-center">
+                    <div class="w-3 h-3 border-2 border-[var(--text-primary)]"></div>
+                  </div>
+                  <span class="font-bold uppercase">NEW SESSION</span>
+                <% end %>
+              <% end %>
+
+              <%= button_to session_path(Current.session), 
+                  method: :delete, 
+                  class: "flex items-center space-x-3 p-3 wire-card w-full text-left bg-transparent border-0",
+                  data: { action: "click->mobile-menu#close" } do %>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"></path>
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"></path>
+                </svg>
+                <span class="font-bold uppercase">SIGN OUT</span>
+              <% end %>
+            </nav>
           </div>
         <% end %>
       </div>
     </header>
-    <!-- Flash Messages -->
+    <!-- Wire Sketch Flash Messages -->
     <% if notice %>
-      <div class="border-b border-green-400 bg-green-900 bg-opacity-20 p-3 text-sm">
-        >
-        <%= notice %>
+      <div id="flash-notice" class="wire-card border-b-0 flash-message" data-controller="flash-message">
+        <div class="max-w-full mx-auto px-4 py-3 md:px-8">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <div class="w-3 h-3 border-2 border-[var(--text-primary)]"></div>
+              <span class="text-[var(--text-primary)] font-bold text-sm uppercase"><%= notice %></span>
+            </div>
+            <button type="button" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors" data-action="click->flash-message#dismiss">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
     <% end %>
 
     <% if alert %>
-      <div
-        class="
-          border-b border-red-400 bg-red-900 bg-opacity-20 text-red-400 p-3 text-sm
-        "
-      >
-        > ERROR:
-        <%= alert %>
+      <div id="flash-alert" class="wire-card border-b-0 flash-message" data-controller="flash-message">
+        <div class="max-w-full mx-auto px-4 py-3 md:px-8">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <div class="w-3 h-3 border-2 border-[var(--text-primary)]"></div>
+              <span class="text-[var(--text-primary)] font-bold text-sm uppercase"><%= alert %></span>
+            </div>
+            <button type="button" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors" data-action="click->flash-message#dismiss">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
       </div>
     <% end %>
-    <!-- Main Content -->
-    <main class="p-4">
+
+    <!-- Flash Messages Container -->
+    <div id="flash-messages"></div>
+
+    <!-- Wire Sketch Main Content -->
+    <main class="max-w-full mx-auto px-4 py-6 md:px-8 md:py-8">
       <%= yield %>
     </main>
-    <!-- Mobile Bottom Navigation -->
-    <% if authenticated? %>
-      <nav
-        class="
-          fixed bottom-0 left-0 right-0 bg-black border-t border-green-400 p-2
-        "
-      >
-        <div class="flex justify-around items-center">
-          <%= link_to root_path, class: "flex flex-col items-center p-2 hover:text-green-300 #{'text-green-300' if current_page?(root_path)}" do %>
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"
-              ></path>
-            </svg>
-            <span class="text-xs mt-1">Home</span>
-          <% end %>
 
-          <% if Current.user.trainer? %>
-            <%= link_to new_slot_path, class: "flex flex-col items-center p-2 hover:text-green-300" do %>
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  stroke-width="2"
-                  d="M12 4v16m8-8H4"
-                ></path>
-              </svg>
-              <span class="text-xs mt-1">New</span>
-            <% end %>
-          <% end %>
-
-          <%= button_to session_path(Current.session), method: :delete, class: "flex flex-col items-center p-2 hover:text-green-300" do %>
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                stroke-width="2"
-                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"
-              ></path>
-            </svg>
-            <span class="text-xs mt-1">Logout</span>
-          <% end %>
-        </div>
-      </nav>
-    <% end %>
   </body>
 </html>
+

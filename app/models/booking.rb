@@ -2,7 +2,7 @@ class Booking < ApplicationRecord
   belongs_to :user
   belongs_to :slot
   
-  validates :status, inclusion: { in: %w[pending confirmed cancelled] }
+  validates :status, inclusion: { in: %w[pending approved rejected cancelled] }
   validate :slot_not_full, on: :create
   validate :user_is_skater
   validate :slot_is_open
@@ -12,7 +12,10 @@ class Booking < ApplicationRecord
   # after_update_commit -> { broadcast_replace_to slot }
   # after_destroy_commit -> { broadcast_remove_to slot }
   
-  scope :confirmed, -> { where(status: "confirmed") }
+  scope :confirmed, -> { where(status: "approved") }
+  scope :approved, -> { where(status: "approved") }
+  scope :pending, -> { where(status: "pending") }
+  scope :rejected, -> { where(status: "rejected") }
   
   private
   
@@ -20,6 +23,22 @@ class Booking < ApplicationRecord
     if slot&.full?
       errors.add(:base, "This slot is already full")
     end
+  end
+
+  def can_chat?
+    approved?
+  end
+
+  def approved?
+    status == "approved"
+  end
+
+  def pending?
+    status == "pending"
+  end
+
+  def rejected?
+    status == "rejected"
   end
   
   def user_is_skater

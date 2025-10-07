@@ -1,6 +1,7 @@
 class MessagesController < ApplicationController
   before_action :set_slot
-  
+  before_action :ensure_can_chat
+
   def create
     @message = @slot.messages.build(message_params)
     @message.user = Current.user
@@ -32,5 +33,11 @@ class MessagesController < ApplicationController
   
   def message_params
     params.require(:message).permit(:body)
+  end
+
+  def ensure_can_chat
+    unless @slot.can_user_chat?(Current.user)
+      redirect_to @slot, alert: "You can only chat after your booking is approved"
+    end
   end
 end
