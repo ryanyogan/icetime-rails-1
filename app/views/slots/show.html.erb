@@ -2,21 +2,21 @@
   <div class="flex justify-between items-center mb-4">
     <%= link_to "← Back", slots_path, class: "text-sm hover:text-green-300" %>
   </div>
+  
   <!-- Slot Details Card -->
   <div class="border border-green-400 p-4 space-y-3">
-    <!-- Header -->
+    <!-- Header with Availability -->
     <div class="flex justify-between items-start mb-3">
       <div class="flex-1">
         <h2 class="text-xl font-bold mb-1"><%= @slot.location %></h2>
         <div class="text-sm text-green-300"><%= @slot.formatted_date %></div>
       </div>
-      <div
-        class="
-          text-xs bg-green-900 bg-opacity-30 px-3 py-1 border border-green-400
-        "
-      >
-        <%= @slot.capacity %>
-        spots
+      <div class="text-center">
+        <div class="text-2xl font-bold <%= @slot.full? ? 'text-red-400' : 'text-green-400' %>">
+          <%= @slot.available_spots %>
+        </div>
+        <div class="text-xs text-green-600">of <%= @slot.capacity %></div>
+        <div class="text-xs text-green-600">available</div>
       </div>
     </div>
     <!-- Time -->
@@ -39,24 +39,123 @@
     <!-- Status -->
     <div class="border-t border-green-800 pt-3">
       <div class="text-xs text-green-600 mb-1">STATUS</div>
-      <div class="font-bold uppercase"><%= @slot.status %></div>
+      <div class="font-bold uppercase <%= @slot.status == 'open' ? 'text-green-400' : 'text-red-400' %>">
+        <%= @slot.status %>
+      </div>
     </div>
   </div>
-  <!-- Actions (Trainer Only) -->
+  
+  <!-- Booking Action (Skaters Only) -->
+  <% if Current.user.skater? %>
+    <% booking = @slot.bookings.find_by(user: Current.user) %>
+    
+    <% if booking %>
+      <!-- Already Booked -->
+      <div class="border border-green-400 bg-green-900 bg-opacity-20 p-4 text-center">
+        <div class="text-green-300 font-bold mb-2">✓ You're Registered</div>
+        <%= button_to "Cancel Booking", slot_booking_path(@slot, booking), 
+            method: :delete,
+            data: { turbo_confirm: "Are you sure you want to cancel?" },
+            class: "w-full border border-red-400 text-red-400 p-3 hover:bg-red-400 hover:text-black text-sm" %>
+      </div>
+    <% elsif @slot.full? %>
+      <!-- Full -->
+      <div class="border border-red-400 bg-red-900 bg-opacity-20 text-red-400 p-4 text-center">
+        <div class="font-bold mb-1">SLOT FULL</div>
+        <div class="text-xs">This training session is at capacity</div>
+      </div>
+    <% elsif @slot.status == "open" %>
+      <!-- Available to Book -->
+      <%= button_to "Claim Your Spot", slot_bookings_path(@slot),
+          class: "w-full border-2 border-green-400 bg-green-900 bg-opacity-30 p-4 hover:bg-green-400 hover:text-black font-bold text-lg" %>
+    <% else %>
+      <!-- Not Available -->
+      <div class="border border-yellow-400 text-yellow-400 p-4 text-center">
+        <div class="font-bold mb-1">NOT AVAILABLE</div>
+        <div class="text-xs">This slot is <%= @slot.status %></div>
+      </div>
+    <% end %>
+  <% end %>
+  
+  <!-- Registered Skaters List -->
+  <div class="border border-green-400 p-4">
+    <div class="text-xs text-green-600 mb-3 font-bold">
+      REGISTERED SKATERS (<%= @slot.bookings.confirmed.count %>)
+    </div>
+    
+    <div id="bookings">
+      <%= turbo_stream_from @slot %>
+      
+      <% if @slot.bookings.confirmed.any? %>
+        <div class="space-y-2">
+          <% @slot.bookings.confirmed.includes(:user).each do |booking| %>
+            <div class="flex justify-between items-center p-2 border-b border-green-800 last:border-0">
+              <div class="flex-1">
+                <div class="font-bold text-sm"><%= booking.user.name %></div>
+                <div class="text-xs text-green-600">
+                  Joined <%= time_ago_in_words(booking.created_at) %> ago
+                </div>
+              </div>
+              
+              <!-- Trainer can remove bookings -->
+              <% if Current.user == @slot.trainer %>
+                <%= button_to slot_booking_path(@slot, booking), 
+                    method: :delete,
+                    data: { turbo_confirm: "Remove #{booking.user.name}?" },
+                    class: "text-red-400 hover:text-red-300 text-xs px-2 py-1 border border-red-400" do %>
+                  Remove
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+      <% else %>
+        <div class="text-center text-green-600 text-sm py-4">
+          No skaters registered yet
+        </div>
+      <% end %>
+    </div>
+  </div>
+  
+  <!-- Chat Section -->
+  <div class="border border-green-400">
+    <!-- Chat Header -->
+    <div class="p-3 border-b border-green-400 bg-green-900 bg-opacity-10">
+      <div class="text-xs text-green-600 font-bold">CHAT</div>
+      <div class="text-xs text-green-600">Talk with trainer and other skaters</div>
+    </div>
+    
+    <!-- Messages Container -->
+    <%= turbo_stream_from [@slot, "messages"] %>
+    
+    <div id="messages" 
+         class="p-3 space-y-2 overflow-y-auto"
+         style="height: 300px; max-height: 50vh;"
+         data-controller="chat-scroll">
+      <% if @slot.messages.any? %>
+        <%= render @slot.messages.includes(:user).order(created_at: :asc) %>
+      <% else %>
+        <div class="text-center text-green-600 text-sm py-8">
+          No messages yet. Start the conversation!
+        </div>
+      <% end %>
+    </div>
+    
+    <!-- Message Form -->
+    <div class="p-3 border-t border-green-400 bg-black">
+      <%= render "messages/form", slot: @slot %>
+    </div>
+  </div>
+  
+  <!-- Trainer Actions -->
   <% if Current.user.trainer? && @slot.trainer == Current.user %>
     <div class="flex gap-2">
-      <%= link_to "Edit Slot",
-      edit_slot_path(@slot),
-      class:
-        "flex-1 text-center border border-green-400 p-3 hover:bg-green-400 hover:text-black" %>
-      <%= button_to "Delete",
-      slot_path(@slot),
-      method: :delete,
-      data: {
-        turbo_confirm: "Are you sure? This cannot be undone.",
-      },
-      class:
-        "flex-1 border border-red-400 text-red-400 p-3 hover:bg-red-400 hover:text-black" %>
+      <%= link_to "Edit Slot", edit_slot_path(@slot), 
+          class: "flex-1 text-center border border-green-400 p-3 hover:bg-green-400 hover:text-black text-sm" %>
+      <%= button_to "Delete", slot_path(@slot), 
+          method: :delete, 
+          data: { turbo_confirm: "Delete this slot and all bookings?" },
+          class: "flex-1 border border-red-400 text-red-400 p-3 hover:bg-red-400 hover:text-black text-sm" %>
     </div>
   <% end %>
 </div>

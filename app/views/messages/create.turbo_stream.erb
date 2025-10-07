@@ -1,0 +1,14 @@
+<%= turbo_stream.replace "message-form" do %>
+  <%= render "messages/form", slot: @slot %>
+<% end %>
+
+<turbo-stream action="after" target="messages">
+  <template>
+    <script>
+      const messages = document.getElementById('messages');
+      if (messages) {
+        messages.scrollTop = messages.scrollHeight;
+      }
+    </script>
+  </template>
+</turbo-stream>

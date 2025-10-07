@@ -1,0 +1,21 @@
+<div class="<%= message.own_message?(Current.user) ? 'text-right' : 'text-left' %> mb-3">
+  <div class="inline-block max-w-[80%]">
+    <% unless message.own_message?(Current.user) %>
+      <div class="text-xs text-green-600 mb-1">
+        <%= message.user.name %>
+      </div>
+    <% end %>
+    
+    <div class="<%= message.own_message?(Current.user) ? 
+                    'bg-green-900 bg-opacity-40 border-green-400' : 
+                    'bg-green-900 bg-opacity-20 border-green-800' %> 
+                 border p-3 rounded-lg">
+      <div class="text-sm whitespace-pre-wrap break-words">
+        <%= message.body %>
+      </div>
+      <div class="text-xs text-green-600 mt-1">
+        <%= message.created_at.strftime("%I:%M %p") %>
+      </div>
+    </div>
+  </div>
+</div>

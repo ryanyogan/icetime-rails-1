@@ -1,0 +1,12 @@
+<%= form_with model: [slot, Message.new], 
+              id: "message-form",
+              data: { turbo_frame: "message-form" },
+              class: "flex gap-2" do |f| %>
+  <%= f.text_field :body, 
+      placeholder: "Type message...", 
+      autocomplete: "off",
+      maxlength: 500,
+      class: "flex-1 bg-black border border-green-400 p-3 text-green-400 text-base" %>
+  <%= f.submit "Send", 
+      class: "border border-green-400 px-4 py-3 hover:bg-green-400 hover:text-black cursor-pointer text-sm font-bold whitespace-nowrap" %>
+<% end %>
