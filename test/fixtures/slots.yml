@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  trainer: one
+  start_time: 2025-10-07 13:05:58
+  end_time: 2025-10-07 13:05:58
+  location: MyString
+  capacity: 1
+  description: MyText
+  status: MyString
+
+two:
+  trainer: two
+  start_time: 2025-10-07 13:05:58
+  end_time: 2025-10-07 13:05:58
+  location: MyString
+  capacity: 1
+  description: MyText
+  status: MyString

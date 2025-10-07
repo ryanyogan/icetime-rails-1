@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2025_10_07_161919) do
+ActiveRecord::Schema[8.0].define(version: 2025_10_07_180558) do
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -18,6 +18,21 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_07_161919) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "slots", force: :cascade do |t|
+    t.integer "trainer_id", null: false
+    t.datetime "start_time", null: false
+    t.datetime "end_time", null: false
+    t.string "location", null: false
+    t.integer "capacity", default: 10, null: false
+    t.text "description"
+    t.string "status", default: "open", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["start_time"], name: "index_slots_on_start_time"
+    t.index ["status"], name: "index_slots_on_status"
+    t.index ["trainer_id"], name: "index_slots_on_trainer_id"
   end
 
   create_table "users", force: :cascade do |t|
@@ -32,4 +47,5 @@ ActiveRecord::Schema[8.0].define(version: 2025_10_07_161919) do
   end
 
   add_foreign_key "sessions", "users"
+  add_foreign_key "slots", "users", column: "trainer_id"
 end

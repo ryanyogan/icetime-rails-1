@@ -1,0 +1,23 @@
+<div class="space-y-4">
+  <div class="flex justify-between items-center mb-4">
+    <h2 class="text-lg font-bold">> Training Slots</h2>
+    <% if Current.user.trainer? %>
+      <span class="text-xs text-green-600">Swipe for options →</span>
+    <% end %>
+  </div>
+
+  <div id="slots" class="space-y-3">
+    <%= turbo_stream_from "slots" %>
+
+    <% if @slots.empty? %>
+      <div class="border border-green-400 p-4 text-center">
+        <p class="mb-2">No training slots available</p>
+        <% if Current.user.trainer? %>
+          <p class="text-sm text-green-600">Tap the + button below to create one</p>
+        <% end %>
+      </div>
+    <% else %>
+      <%= render @slots %>
+    <% end %>
+  </div>
+</div>
