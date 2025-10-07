@@ -1,0 +1,83 @@
+<div class="space-y-4">
+  <h2 class="text-lg sm:text-xl mb-4">> Create Account</h2>
+
+  <%= form_with model: @user, url: sign_up_path, class: "space-y-4" do |f| %>
+    <% if @user.errors.any? %>
+      <div class="border border-red-400 text-red-400 p-3 text-xs">
+        <% @user.errors.full_messages.each do |message| %>
+          <div>>
+            <%= message %></div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div>
+      <label class="block mb-2 text-sm">Name:</label>
+      <%= f.text_field :name,
+                   required: true,
+                   placeholder: "Your name",
+                   class:
+                     "w-full bg-black border border-green-400 p-3 text-green-400 text-base" %>
+    </div>
+
+    <div>
+      <label class="block mb-2 text-sm">Email:</label>
+      <%= f.email_field :email_address,
+                    required: true,
+                    placeholder: "your@email.com",
+                    class:
+                      "w-full bg-black border border-green-400 p-3 text-green-400 text-base" %>
+    </div>
+
+    <div>
+      <label class="block mb-2 text-sm">I am a:</label>
+      <div class="grid grid-cols-2 gap-2">
+        <label
+          class="
+            border border-green-400 p-3 cursor-pointer hover:bg-green-900
+            hover:bg-opacity-20 flex items-center
+          "
+        >
+          <%= f.radio_button :role, "trainer", class: "mr-2" %>
+          <span>Trainer</span>
+        </label>
+        <label
+          class="
+            border border-green-400 p-3 cursor-pointer hover:bg-green-900
+            hover:bg-opacity-20 flex items-center
+          "
+        >
+          <%= f.radio_button :role, "skater", checked: true, class: "mr-2" %>
+          <span>Skater</span>
+        </label>
+      </div>
+    </div>
+
+    <div>
+      <label class="block mb-2 text-sm">Password:</label>
+      <%= f.password_field :password,
+                       required: true,
+                       placeholder: "••••••••",
+                       class:
+                         "w-full bg-black border border-green-400 p-3 text-green-400 text-base" %>
+      <p class="text-xs text-green-600 mt-1">Min 8 characters</p>
+    </div>
+
+    <div>
+      <label class="block mb-2 text-sm">Confirm Password:</label>
+      <%= f.password_field :password_confirmation,
+                       required: true,
+                       placeholder: "••••••••",
+                       class:
+                         "w-full bg-black border border-green-400 p-3 text-green-400 text-base" %>
+    </div>
+
+    <%= f.submit "Sign Up",
+             class:
+               "w-full border border-green-400 p-3 hover:bg-green-400 hover:text-black cursor-pointer text-base font-bold" %>
+  <% end %>
+
+  <div class="text-sm border-t border-green-400 pt-4">
+    <%= link_to "← Back to Login", new_session_path, class: "block hover:text-green-300" %>
+  </div>
+</div>

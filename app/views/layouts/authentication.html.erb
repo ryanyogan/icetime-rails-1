@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>IceTime</title>
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1"
+    >
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body class="bg-black text-green-400 font-mono min-h-screen">
+    <div class="flex flex-col min-h-screen">
+      <!-- Header -->
+      <div class="p-4 border-b border-green-400">
+        <h1 class="text-xl sm:text-2xl text-center">ICETIME v1.0</h1>
+        <p class="text-xs sm:text-sm text-center text-green-600">Ice Hockey Training Scheduler</p>
+      </div>
+      <!-- Main Content -->
+      <div class="flex-1 flex items-center justify-center p-4">
+        <div class="w-full max-w-md">
+          <!-- Flash messages -->
+          <% if notice %>
+            <div class="border border-green-400 p-3 mb-4 text-sm">
+              >
+              <%= notice %>
+            </div>
+          <% end %>
+
+          <% if alert %>
+            <div class="border border-red-400 text-red-400 p-3 mb-4 text-sm">
+              > ERROR:
+              <%= alert %>
+            </div>
+          <% end %>
+
+          <%= yield %>
+        </div>
+      </div>
+      <!-- Footer -->
+      <div class="p-4 border-t border-green-400 text-center text-xs">
+        <p>Built with Rails 8</p>
+      </div>
+    </div>
+  </body>
+</html>
